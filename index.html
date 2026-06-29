@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Favicon Local (Memanggil file favicon.ico di root directory GitHub Pages) -->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    
+    <title>16-Digit Extractor Tool</title>
+    
+    <style>
+        /* Desain UI Modern */
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary: #10b981;
+            --secondary-hover: #059669;
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--surface);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 1rem;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--text);
+        }
+
+        .version {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #4b5563;
+        }
+
+        textarea {
+            width: 100%;
+            height: 350px;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            resize: vertical;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            background-color: #f9fafb;
+            transition: all 0.2s ease;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button.secondary {
+            background-color: var(--secondary);
+        }
+
+        button.secondary:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        .stats {
+            margin-top: 0.25rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+            text-align: right;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Data Extractor Tool</h1>
+        <!-- Indikator Versi Code -->
+        <span class="version">v1.0.0</span>
+    </div>
+
+    <div class="grid">
+        <div class="input-group">
+            <label for="inputText">Input Data (Paste 300+ baris di sini)</label>
+            <textarea id="inputText" placeholder="Contoh:&#10;1111010512530005 + MR KATTI&#10;9999888877776666 - DATA LAIN"></textarea>
+            <div class="stats" id="inputStats">0 Baris</div>
+        </div>
+
+        <div class="input-group">
+            <label for="outputText">Output (Hanya 16 Digit Angka)</label>
+            <textarea id="outputText" readonly placeholder="Hasil ekstrak akan muncul di sini..."></textarea>
+            <div class="stats" id="outputStats">0 Ditemukan</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button onclick="extractNumbers()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            Ekstrak Angka
+        </button>
+        <button class="secondary" onclick="copyResult()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            Copy Hasil
+        </button>
+    </div>
+</div>
+
+<script>
+    /* ========== APP LOGIC - v1.0.0 ========== */
+    
+    // Menghitung jumlah baris secara real-time saat user mengetik/paste
+    document.getElementById('inputText').addEventListener('input', function() {
+        const lines = this.value.split('\n').filter(line => line.trim() !== '').length;
+        document.getElementById('inputStats').innerText = lines + ' Baris Teks';
+    });
+
+    function extractNumbers() {
+        const input = document.getElementById('inputText').value;
+        const lines = input.split('\n');
+        const result = [];
+        
+        // Pola Regex: Mencari angka (\d) yang persis berjumlah 16 digit 
+        // dan diapit oleh batasan kata (\b) agar tidak salah ambil angka 17 digit.
+        const regex = /\b\d{16}\b/;
+
+        lines.forEach(line => {
+            const match = line.match(regex);
+            // Jika dalam baris tersebut ditemukan pola 16 digit
+            if (match) {
+                result.push(match[0]);
+            }
+        });
+
+        // Menampilkan ke textarea output
+        const outputText = document.getElementById('outputText');
+        outputText.value = result.join('\n');
+        
+        // Update statistik output
+        document.getElementById('outputStats').innerText = result.length + ' Angka Ditemukan';
+    }
+
+    function copyResult() {
+        const outputText = document.getElementById('outputText');
+        if (outputText.value.trim() === '') {
+            alert('Tidak ada data hasil untuk disalin!');
+            return;
+        }
+        
+        // Menggunakan API Clipboard modern untuk menyalin teks
+        navigator.clipboard.writeText(outputText.value).then(() => {
+            // Memberikan efek visual sejenak pada tombol
+            const btn = document.querySelector('.secondary');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Berhasil Disalin!';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 2000);
+        }).catch(err => {
+            alert('Gagal menyalin teks. Silakan copy manual.');
+            console.error(err);
+        });
+    }
+</script>
+
+</body>
+</html>
